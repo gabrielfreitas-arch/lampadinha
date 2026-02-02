@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lâmpada</title>
+
+<style>
+html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #1e4cff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: background 0.6s ease;
+}
+
+body.aceso {
+    background: #ffd500;
+}
+
+.container {
+    text-align: center;
+    position: relative;
+}
+
+/* SVG LÂMPADA */
+svg {
+    width: 140px;
+    transition: filter 0.6s ease;
+}
+
+body.aceso svg {
+    filter: drop-shadow(0 0 30px rgba(255,255,200,0.9));
+}
+
+/* CORDINHA */
+.corda {
+    width: 4px;
+    height: 130px;
+    background: #eee;
+    margin: -5px auto 0;
+    cursor: grab;
+    transform-origin: top center;
+}
+
+.bola {
+    width: 14px;
+    height: 14px;
+    background: #eee;
+    border-radius: 50%;
+    margin: 4px auto;
+}
+
+/* ANIMAÇÃO BALANÇO */
+.balanco {
+    animation: swing 0.6s ease;
+}
+
+@keyframes swing {
+    0% { transform: rotate(0deg); }
+    25% { transform: rotate(6deg); }
+    50% { transform: rotate(-6deg); }
+    100% { transform: rotate(0deg); }
+}
+
+/* TEXTO */
+.frase {
+    margin-top: 40px;
+    font-size: 22px;
+    color: #1e4cff;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+    max-width: 90vw;
+}
+
+body.aceso .frase {
+    opacity: 1;
+}
+
+@media (max-width: 600px) {
+    svg { width: 110px; }
+    .frase { font-size: 18px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- SVG LÂMPADA -->
+<svg viewBox="0 0 100 160">
+    <defs>
+        <radialGradient id="glass" cx="50%" cy="40%" r="60%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.8"/>
+            <stop offset="100%" stop-color="#cccccc" stop-opacity="0.2"/>
+        </radialGradient>
+    </defs>
+
+    <!-- Bulbo -->
+    <ellipse cx="50" cy="55" rx="38" ry="45"
+        fill="url(#glass)" stroke="#ddd" stroke-width="3"/>
+
+    <!-- Filamento -->
+    <path d="M40 60 Q50 50 60 60"
+        stroke="#aaa" stroke-width="3" fill="none"/>
+
+    <!-- Base -->
+    <rect x="35" y="95" width="30" height="25" rx="5" fill="#999"/>
+    <rect x="33" y="120" width="34" height="10" rx="3" fill="#777"/>
+</svg>
+
+<!-- CORDINHA -->
+<div id="corda" class="corda"></div>
+<div class="bola"></div>
+
+<div class="frase">
+    quantas lâmpadas precisara para ficar claro que eu te quero?
+</div>
+
+<audio id="click">
+    <source src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA=">
+</audio>
+
+</div>
+
+<script>
+let puxando = false;
+let inicioY = 0;
+let ligado = false;
+
+const corda = document.getElementById("corda");
+const som = document.getElementById("click");
+
+function start(y) {
+    puxando = true;
+    inicioY = y;
+}
+
+function move(y) {
+    if (!puxando) return;
+    if (y - inicioY > 40) {
+        ligado = !ligado;
+        document.body.classList.toggle("aceso", ligado);
+
+        corda.classList.add("balanco");
+        setTimeout(() => corda.classList.remove("balanco"), 600);
+
+        som.currentTime = 0;
+        som.play();
+
+        puxando = false;
+    }
+}
+
+function stop() {
+    puxando = false;
+}
+
+// Mouse
+corda.addEventListener("mousedown", e => start(e.clientY));
+window.addEventListener("mousemove", e => move(e.clientY));
+window.addEventListener("mouseup", stop);
+
+// Touch
+corda.addEventListener("touchstart", e => start(e.touches[0].clientY));
+window.addEventListener("touchmove", e => move(e.touches[0].clientY));
+window.addEventListener("touchend", stop);
+</script>
+
+</body>
+</html>
